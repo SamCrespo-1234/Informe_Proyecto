@@ -150,175 +150,464 @@ En el marco de este Taller de Aprendizaje Práctico-Experimental, el presente do
 
 \section{Results}\label{sec2}
 
-El análisis de complejidad algorítmica realizado sobre las fracciones de código evaluados nos permitió determinar el comportamiento del tiempo de ejecución y el costo computacional en función del tamaño de la entrada.
+\subsection{Implementación del núcleo de grafos}
 
-Para la función A, el algoritmo implementa un bucle simple donde la variable utilizada para controlar este mismo incrementa de forma unitaria en cada iteración, lo cual da como resultado un número de operaciones directamente proporcional a n (tamaño de entrada), por lo que su complejidad es de $O(n)$.
+Se desarrolló una estructura de datos propia en Python para representar una red logística urbana mediante un grafo dirigido y ponderado, compuesto por bodegas, centros de distribución y puntos de entrega. Para su implementación se aplicaron los principios de la programación orientada a objetos, definiendo tres clases principales denominadas \texttt{Nodo}, \texttt{Arista} y \texttt{Grafo}.
 
-Por otro lado, la función B introduce dos bucles anidados que recorren el rango completo de la entrada, en consecuencia, el número total de operaciones elementales se multiplicarán (n x n). Esto genera una función de costo cuadrática, estableciendo una complejidad algorítmica de $O(n^2)$.
+La clase \texttt{Nodo} permite representar cada ubicación de la red logística mediante un identificador único, un nombre, un tipo y coordenadas opcionales destinadas a su representación gráfica. Adicionalmente, se implementó una enumeración denominada \texttt{TipoNodo}, con el propósito de restringir las categorías permitidas dentro del sistema.
 
-Para finalizar, la función C implementa un bucle iterativo que se divide de manera sucesiva (actual = actual / 2), donde el valor de la variable utilizada para el bucle se va reduciendo a la mitad cada vez que itera, este comportamiento restringe al número total de ejecuciones a el número de veces que se puede dividir el tamaño de la entrada para 2, determinando una complejidad algorítmica de $O(\log n)$.
+Por otra parte, la clase \texttt{Arista} representa las conexiones dirigidas entre dos ubicaciones, almacenando información correspondiente al origen, destino, costo, capacidad máxima y estado de disponibilidad de cada conexión.
+
+Finalmente, la clase \texttt{Grafo} permite administrar los vértices y las aristas mediante dos representaciones internas de datos, correspondientes a una lista de adyacencia y una matriz de adyacencia.
+
+\subsubsection{Lista de adyacencia}
+
+La lista de adyacencia se implementó mediante un diccionario de Python, donde cada clave corresponde al identificador de un nodo y su valor asociado contiene una lista de objetos de tipo \texttt{Arista} que representan sus conexiones salientes.
+
+Esta representación permite almacenar únicamente las conexiones existentes dentro de la red, favoreciendo el aprovechamiento de memoria en grafos dispersos y facilitando la ejecución de los algoritmos de recorrido y conectividad.
+
+\subsubsection{Matriz de adyacencia}
+
+La matriz de adyacencia se implementó mediante una estructura bidimensional de dimensiones $|V| \times |V|$, donde $|V|$ representa la cantidad total de vértices del grafo.
+
+Cada posición de la matriz almacena una referencia al objeto \texttt{Arista} correspondiente a la conexión entre dos vértices. En ausencia de una conexión, se almacena el valor \texttt{None}. Esta decisión permite conservar los atributos de las aristas y distinguir una conexión de costo cero de una conexión inexistente.
+
+Asimismo, se implementó un diccionario auxiliar de índices que permite relacionar los identificadores alfanuméricos de los nodos con sus respectivas posiciones dentro de la matriz.
+
+\subsubsection{Verificación del funcionamiento}
+
+Para verificar el funcionamiento de las estructuras implementadas, se utilizó un grafo de prueba compuesto por siete vértices y cinco aristas dirigidas, incluyendo un nodo aislado.
+
+Los resultados permitieron comprobar la correcta inserción de vértices y aristas, la identificación de conexiones inexistentes, el manejo de nodos aislados y la consistencia entre ambas representaciones del grafo.
+
+Adicionalmente, se verificó que la modificación del estado de una arista se reflejara en ambas estructuras, debido a que comparten referencias a los mismos objetos en memoria.
 
 \section{Equations}\label{sec3}
+\subsection{Análisis de complejidad de las estructuras de representación}
 
-\begin{lstlisting}[language=Java,caption={C\'odigo A}]
-public void funcionA(int n) {
-    int total = 0;
-    for (int i = 0; i < n; i++) {
-        total += i;
-    }
-    System.out.println(total);
-}
-\end{lstlisting}
+Para el análisis de complejidad temporal y espacial del grafo, se definieron las siguientes variables:
 
-
-\begin{enumerate}
-    \item Conteo de operaciones elementales. 
-
-Las operaciones elementales de este ejercicio son las siguientes:
 \begin{itemize}
-    \item \texttt{int total = 0}: $C_1 \times 1$
-    \item \texttt{(int i = 0; i < n; i++)}: $C_2 \times n$
-    \item \texttt{total += i}: $C_3 \times 1$
-    \item \texttt{System.out.println(total)}: $C_4 \times 1$
+    \item $|V|$: número total de vértices.
+    \item $|E|$: número total de aristas.
+    \item $d^{+}(v)$: grado de salida del vértice $v$.
+    \item $C_i$: costo constante asociado a una operación elemental.
 \end{itemize}
 
-    \item C\'alculo de la complejidad asint\'otica.
-\end{enumerate}
+Para las operaciones realizadas mediante diccionarios de Python se considera una complejidad temporal promedio de $O(1)$ para las consultas por clave.
 
-\textit{Funci\'on A:}
-\[
-F(n) = C1 + (C2 * n) + C3 + C4
-\]
-\textit{Funci\'on A:}
-\[
-F(n) = C2 * n
-\]
-\textit{Funci\'on A:}
-\[
-F(n) = n
-\]
-\[
-O(n)
-\]
+\subsubsection{Complejidad espacial de la lista de adyacencia}
 
-\begin{lstlisting}[language=Java,caption={C\'odigo B}]
-public void funcionB(int n) {
-    for (int i = 0; i < n; i++) {
-        for (int j = 0; j < n; j++) {
-            System.out.println("Procesando coordenadas:" + i + "," + j);
-        }
-    }
-}
+\begin{lstlisting}[language=Python, caption={Inicialización de las estructuras del grafo.}]
+def __init__(self):
+    self.nodos = {}
+    self.adyacencia = {}
+    self.indices = {}
+    self.matriz = None
 \end{lstlisting}
 
+La lista de adyacencia requiere una entrada por cada vértice registrado en el grafo y una referencia por cada arista existente.
 
 \begin{enumerate}
-    \item Conteo de operaciones elementales. 
+    \item \textbf{Conteo de elementos almacenados.}
 
-Las operaciones elementales de este ejercicio son las siguientes:
-\begin{itemize}
-    \item \texttt{(int i = 0; i < n; i++)}: $C_1 \times n$
-    \item \texttt{(int j = 0; j < n; j++)}: $C_2 \times n$
-    \item \texttt{System.out.println("Procesando coordenadas:" + i + "," + j)}: $C_3 \times 1$
-\end{itemize}
+    \begin{itemize}
+        \item Almacenamiento de los nodos: $C_1|V|$.
+        \item Almacenamiento de las listas de adyacencia:
+        $C_2|V|$.
+        \item Almacenamiento de las aristas: $C_3|E|$.
+        \item Almacenamiento de los índices: $C_4|V|$.
+    \end{itemize}
 
-    \item C\'alculo de la complejidad asint\'otica.
+    \item \textbf{Cálculo de la complejidad asintótica.}
+
+    La función de costo espacial antes de construir la matriz se expresa mediante:
+
+    \begin{equation}
+        S(V,E) = C_1|V| + C_2|V| + C_3|E| + C_4|V|
+    \end{equation}
+
+    Agrupando los términos semejantes:
+
+    \begin{equation}
+        S(V,E) = (C_1+C_2+C_4)|V| + C_3|E|
+    \end{equation}
+
+    Al eliminar los factores constantes, se obtiene:
+
+    \begin{equation}
+        \boxed{S(V,E) = O(|V|+|E|)}
+    \end{equation}
 \end{enumerate}
 
-\textit{Funci\'on B:}
-\[
-F(n) = (C1 * n) * (C2 * n) * C3 
-\]
-\textit{Funci\'on B:}
-\[
-F(n) = C1 * C2 * C3 * n^2
-\]
-\textit{Funci\'on B:}
-\[
-F(n) = n^2
-\]
-\[
-O(n^2)
-\]
+Esta complejidad espacial permite que el consumo de memoria crezca proporcionalmente a la cantidad de vértices y conexiones existentes.
 
-\begin{lstlisting}[language=Java,caption={C\'odigo C}]
-public void funcionC(int n) {
-    int actual = n;
-    while (actual > 1) {
-        System.out.println("Valor:" + actual);
-        actual = actual / 2;
-    }
-}
+\subsubsection{Construcción de la matriz de adyacencia}
+
+\begin{lstlisting}[language=Python, caption={Construcción de la matriz de adyacencia.}]
+def construir_matriz(self):
+    n = self.cantidad_nodos()
+
+    self.matriz = [
+        [None for _ in range(n)]
+        for _ in range(n)
+    ]
+
+    for origen in self.adyacencia:
+        for arista in self.adyacencia[origen]:
+            fila = self.indices[arista.origen]
+            columna = self.indices[arista.destino]
+
+            self.matriz[fila][columna] = arista
+
+    return self.matriz
 \end{lstlisting}
+
 \begin{enumerate}
-    \item Conteo de operaciones elementales. 
+    \item \textbf{Conteo de operaciones elementales.}
 
-En este ejercicio, las operaciones elementales son las siguientes:
-\begin{itemize}
-    \item \texttt{int actual = n}: $C_1 \times 1$
-    \item \texttt{while (actual > 1)}: $n$
-    \item \texttt{System.out.println("Valor:" + actual)}: $C_2 \times 1$
-    \item \texttt{actual = actual / 2}: $C_3 \rightarrow \log n$
-\end{itemize}
+    \begin{itemize}
+        \item Obtención de la cantidad de nodos:
+        $C_1 \times 1$.
+        \item Inicialización de la matriz:
+        $C_2 \times |V|^2$.
+        \item Recorrido de los vértices:
+        $C_3 \times |V|$.
+        \item Recorrido de las aristas:
+        $C_4 \times |E|$.
+        \item Obtención de los índices:
+        $C_5 \times |E|$.
+        \item Asignación de las aristas:
+        $C_6 \times |E|$.
+        \item Retorno de la matriz:
+        $C_7 \times 1$.
+    \end{itemize}
 
-    \item C\'alculo de la complejidad asint\'otica.
+    \item \textbf{Cálculo de la complejidad temporal.}
+
+    La función de costo temporal está determinada por:
+
+    \begin{equation}
+    \begin{aligned}
+        T(V,E) ={}& C_1 + C_2|V|^2 + C_3|V| \\
+        &+ C_4|E| + C_5|E| + C_6|E| + C_7
+    \end{aligned}
+    \end{equation}
+
+    Agrupando los términos semejantes:
+
+    \begin{equation}
+    \begin{aligned}
+        T(V,E) ={}& C_2|V|^2 + C_3|V| \\
+        &+ (C_4+C_5+C_6)|E| + C_1+C_7
+    \end{aligned}
+    \end{equation}
+
+    Al eliminar las constantes y los términos de menor orden:
+
+    \begin{equation}
+        T(V,E) = O(|V|^2+|E|)
+    \end{equation}
+
+    Debido a que la implementación admite como máximo una
+    arista por cada par ordenado de vértices, se cumple que
+    $|E| \leq |V|^2$. Por lo tanto:
+
+    \begin{equation}
+        \boxed{T(V,E) = O(|V|^2)}
+    \end{equation}
+
+    \item \textbf{Cálculo de la complejidad espacial.}
+
+    La matriz requiere reservar una posición por cada
+    combinación posible de vértices, independientemente de
+    la existencia de una conexión.
+
+    \begin{equation}
+        S(V) = C_1|V|^2
+    \end{equation}
+
+    Por consiguiente:
+
+    \begin{equation}
+        \boxed{S(V) = O(|V|^2)}
+    \end{equation}
 \end{enumerate}
 
-\textit{Funci\'on C:}
-\[
-T(n) = C1 + n(C2 + \log n) = C1 + \log n = O(n)
-\]
-\textit{Funci\'on C:}
-\[
-T(n) = C1 + \log n
-\]
-\textit{Funci\'on C:}
-\[
-T(n) = \log n
-\]
-\[
-O(\log n)
-\]
 
-\section{Graphs}\label{sec4}
+\subsubsection{Búsqueda de aristas mediante lista de adyacencia}
 
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=0.6\textwidth]{grafico1.jpeg}
-    \caption{Complejidades sobrepuestas de las funciones A, B y C.}
-    \label{fig:Comparación de complejidades}
-\end{figure}
+\begin{lstlisting}[language=Python, caption={Consulta de una arista mediante lista de adyacencia.}]
+def buscar_arista_lista(self, origen, destino):
 
-La representación gráfica de las tres funciones confirma de manera visual los resultados teóricos obtenidos mediante el conteo de operaciones elementales. En el plano cartesiano, donde el eje horizontal representa el tamaño de entrada $n$ y el eje vertical representa el costo computacional, se puede observar claramente la diferencia en las tasas de crecimiento de cada algoritmo.
+    if (origen not in self.nodos or
+        destino not in self.nodos):
+        raise ValueError("Nodo inexistente")
 
-Para la funcion C, se nota un crecimiento inicial que con medida que avanza se aplana de forma casi horizontal, lo cual demuestra alta eficiencia en valores altos de entrada.
+    for arista in self.adyacencia[origen]:
+        if arista.destino == destino:
+            return arista
 
-Por otro lado, la funcion A mantiene un crecimiento uniforme, tanto para valores altos como bajos, lo cual demuestra un crecimiento proporcional al número de entrada con el tiempo.
+    return None
+\end{lstlisting}
 
-Pero, para la funcion B se mira un crecimiento acelerado de manera vertical y acelerada cuando el tamaño de entrada empieza a crecer, el comportamiento demuestra de manera visual el alto costo algorítmico. 
+\begin{enumerate}
+    \item \textbf{Conteo de operaciones elementales.}
+
+    \begin{itemize}
+        \item Validación de los vértices:
+        $C_1 \times 1$.
+        \item Acceso a la lista de adyacencia:
+        $C_2 \times 1$.
+        \item Recorrido de las aristas salientes:
+        $C_3 \times d^{+}(v)$.
+        \item Comparación del destino:
+        $C_4 \times d^{+}(v)$.
+        \item Retorno del resultado:
+        $C_5 \times 1$.
+    \end{itemize}
+
+    \item \textbf{Cálculo de la complejidad asintótica.}
+
+    En el peor caso del recorrido, la arista buscada se
+    encuentra en la última posición de la lista o no existe,
+    por lo que se deben recorrer todas las conexiones
+    salientes del vértice de origen.
+
+    \begin{equation}
+    \begin{aligned}
+        T(v) ={}& C_1 + C_2 + C_3d^{+}(v) \\
+        &+ C_4d^{+}(v) + C_5
+    \end{aligned}
+    \end{equation}
+
+    Agrupando los términos semejantes:
+
+    \begin{equation}
+        T(v) = (C_3+C_4)d^{+}(v)+C_1+C_2+C_5
+    \end{equation}
+
+    Finalmente, considerando el costo constante de acceso
+    al diccionario, se obtiene:
+
+    \begin{equation}
+        \boxed{T(v) = O(1+d^{+}(v))}
+    \end{equation}
+\end{enumerate}
+
+Cuando el vértice de origen presenta conexiones hacia todos
+los vértices del grafo, la complejidad temporal de la
+búsqueda alcanza una cota de $O(|V|)$.
+
+Por otra parte, el algoritmo utiliza una cantidad constante
+de memoria auxiliar, correspondiente a $O(1)$.
+
+\subsubsection{Búsqueda de aristas mediante matriz de adyacencia}
+
+\begin{lstlisting}[language=Python, caption={Consulta de una arista mediante matriz de adyacencia.}]
+def buscar_arista_matriz(self, origen, destino):
+
+    if (origen not in self.nodos or
+        destino not in self.nodos):
+        raise ValueError("Nodo inexistente")
+
+    if self.matriz is None:
+        self.construir_matriz()
+
+    fila = self.indices[origen]
+    columna = self.indices[destino]
+
+    return self.matriz[fila][columna]
+\end{lstlisting}
+
+\begin{enumerate}
+    \item \textbf{Conteo de operaciones elementales.}
+
+    Considerando que la matriz de adyacencia se encuentra
+    previamente construida, se identifican las siguientes
+    operaciones:
+
+    \begin{itemize}
+        \item Validación de los vértices:
+        $C_1 \times 1$.
+        \item Verificación de la existencia de la matriz:
+        $C_2 \times 1$.
+        \item Obtención del índice de origen:
+        $C_3 \times 1$.
+        \item Obtención del índice de destino:
+        $C_4 \times 1$.
+        \item Acceso y retorno de la posición:
+        $C_5 \times 1$.
+    \end{itemize}
+
+    \item \textbf{Cálculo de la complejidad asintótica.}
+
+    \begin{equation}
+        T(V,E) = C_1+C_2+C_3+C_4+C_5
+    \end{equation}
+
+    Debido a que la cantidad de operaciones es independiente
+    del tamaño del grafo, se obtiene una complejidad temporal
+    promedio constante:
+
+    \begin{equation}
+        \boxed{T(V,E) = O(1)}
+    \end{equation}
+\end{enumerate}
+
+Es importante considerar que, cuando la matriz todavía no
+ha sido construida o ha sido invalidada por la inserción de
+nuevos elementos, la primera consulta requiere ejecutar su
+construcción, generando un costo temporal de $O(|V|^2)$.
+
+Las consultas posteriores mantienen una complejidad temporal
+promedio de $O(1)$ mientras la estructura permanezca
+actualizada.
+
+
+\subsubsection{Comparación de complejidades algorítmicas}
+
+La Tabla~\ref{tab:complejidad_grafo} presenta una comparación
+de las principales operaciones realizadas mediante las dos
+estructuras de representación implementadas.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparación de complejidades de las representaciones del grafo.}
+\label{tab:complejidad_grafo}
+\begin{tabular}{lcc}
+\hline
+\textbf{Operación} &
+\textbf{Lista} &
+\textbf{Matriz} \\
+\hline
+Espacio &
+$O(|V|+|E|)$ &
+$O(|V|^2)$ \\
+
+Consulta de arista &
+$O(1+d^{+}(v))$ &
+$O(1)$ \\
+
+Obtención de vecinos &
+$O(1+d^{+}(v))$ &
+$O(|V|)$ \\
+
+Recorrido completo &
+$O(|V|+|E|)$ &
+$O(|V|^2)$ \\
+\hline
+\end{tabular}
+\end{table}
+
+Las complejidades de consulta de la matriz consideran que
+esta se encuentra previamente construida. Asimismo, se
+asume un tiempo promedio constante para las operaciones de
+acceso a los diccionarios de Python.
+
+Los resultados teóricos permiten identificar las diferencias
+existentes entre ambas representaciones en términos de
+consumo de memoria y eficiencia temporal.
+
 
 \section{Methods}\label{sec11}
 
-Para el desarrollo de este estudio, el análisis se estructuró en tres etapas secuenciales. En primer lugar, se llevó a cabo el conteo de operaciones elementales, identificando las instrucciones básicas dentro de los fragmentos de código (como asignaciones, condiciones de bucle y sentencias de salida) y asignándoles costos constantes (\(C_1\), \(C_2\), \(C_3\)) en función del tamaño de entrada \(n\). En segundo lugar, se procedió a la depreciación de constantes y de términos de menor orden, simplificando las expresiones algebraicas preliminares al descartar los factores multiplicativos fijos que no afectan la tasa de crecimiento a gran escala. Para finalizar, se consolidó la creación de la ecuación matemática de costo final (\(F(n)\) o \(T(n)\)), lo que permitió determinar y clasificar formalmente la complejidad asintótica del algoritmo mediante la notación Big-O (\(O(n)\), \(O(n^2)\) u \(O(\log n)\)).
+\subsection{Diseño e implementación del núcleo de grafos}
+
+Para el desarrollo del núcleo de grafos se utilizó el
+lenguaje de programación Python, aplicando el paradigma
+de programación orientada a objetos con el propósito de
+mantener una estructura modular y facilitar la integración
+de los algoritmos correspondientes a los diferentes módulos
+del proyecto.
+
+La implementación se estructuró en tres etapas principales.
+En la primera etapa se diseñaron las clases
+\texttt{Nodo} y \texttt{Arista}, encargadas de representar
+las entidades y conexiones de la red logística. Durante
+esta fase se incorporaron mecanismos de validación para
+controlar identificadores vacíos, tipos de nodos inválidos,
+costos negativos y capacidades incorrectas.
+
+En la segunda etapa se desarrolló la clase \texttt{Grafo},
+utilizando diccionarios y listas nativas de Python para
+construir una lista de adyacencia propia. Se establecieron
+métodos para insertar y consultar vértices y aristas,
+obtener vecinos y verificar la existencia de conexiones.
+
+En la tercera etapa se implementó una matriz de adyacencia
+como estructura secundaria de representación, utilizando
+un diccionario auxiliar para transformar los identificadores
+de los vértices en índices numéricos.
+
+La construcción de la matriz se realiza bajo demanda.
+Cuando se registra un nuevo vértice o una nueva arista,
+la matriz existente se invalida para permitir su posterior
+reconstrucción con la información actualizada.
+
+Finalmente, se realizaron comprobaciones funcionales
+mediante un grafo de prueba, verificando la consistencia
+de las representaciones, el comportamiento ante nodos
+aislados y el manejo de registros duplicados.
+
+El núcleo se desarrolló sin utilizar bibliotecas externas
+especializadas en la implementación de grafos, permitiendo
+mantener el control sobre las estructuras de almacenamiento
+y las operaciones realizadas.
 
 \section{Discussion}\label{sec12}
+\subsection{Análisis de las representaciones del grafo}
 
-El estudio de las tres funciones de código A, B y C demuestra como la estructura de un algoritmo determina su crecimiento asintotico y su coste computacional. Aunque todas reciben como parametro de entrada \(n\), sus costes de ejecución cambian a diversos ritmos en base al crecimiento del tamaño de entrada. Tal comparación deja ver lo importante que es la complejidad algoritmica al evaluar la escalabilidad del software.
+El análisis de las estructuras implementadas permitió
+identificar una relación entre el consumo de memoria y
+la eficiencia temporal de las operaciones de consulta.
 
-El ejercicio A muestra una complejidad lineal temporal \(O(n)\), dado que su operación principal es ejecutada una vez por iteración de bucle que recorre el rango de entrada. Su coste computacional se incrementa de manera proporcional al tamaño de la entrada.
+La lista de adyacencia resulta apropiada para la
+representación de redes logísticas dispersas, debido a que
+su complejidad espacial de $O(|V|+|E|)$ permite almacenar
+las conexiones existentes de manera proporcional al tamaño
+real de la red.
 
-El ejercicio B presenta una complejidad temporal cuadrática \(O(n^2)\), ya que cada uno de sus bucles anidados realiza \(n\) iteraciones. Entonces, el número de ejecuciones de ejecuciones de la instrucción más interna aumenta de forma cuadrática, logrando que esta función sea más costosa para entradas enormes.
+Por otra parte, la matriz de adyacencia presenta una
+complejidad espacial de $O(|V|^2)$, lo que incrementa
+considerablemente sus requerimientos de almacenamiento
+a medida que aumenta la cantidad de vértices. Sin embargo,
+su principal ventaja consiste en permitir consultas
+directas de conexiones con una complejidad temporal promedio
+de $O(1)$ una vez construida.
 
-El ejercicio C demuestra una complejidad temporal algorítmica \(O(\log n)\), porque el valor de su variable de control se divide para dos en cada iteración, tal reducción, repetidas veces, disminuye de manera sustancial la cantidad de iteraciones necesarias a medida que \(n\) aumenta.
-Para tamaños de entrada lo suficientemente grandes, la función cuadrática crece más rápido en comparación a la lineal, mientras que la función logaritmica crece, de manera considerable, más despacio que ambas. Siendo la función C la que escala de manera más eficiente en base a la cantidad de iteraciones. La función B es la más sensible al aumento del tamaño de la entrada. Y la función A tiene un incremento predecible en la carga de trabajo computacional.
-La notación \(Big O\) describe una cota superior asintótica en lugar del tiempo de ejecución de un programa. Los detalles de implementación, características del hardware, coste de las operaciones y los valores de entrada son aspectos de los cuales depende el tiempo de ejecución. El análisis asintótico da un marco teórico necesario para comparar algoritmos de forma independiente de un entorno de ejecución concreto.
-\section{Conclusion}\label{sec13}
+La implementación simultánea de ambas representaciones
+permite establecer una base para comparar su comportamiento
+computacional. Debe considerarse que, mientras ambas
+estructuras permanecen almacenadas en memoria, el costo
+espacial total del sistema está dominado por la matriz
+de adyacencia.
 
-El desarrollo de este taller práctico permitió evidenciar de forma concreta la profunda influencia que tiene la estructura interna de un algoritmo sobre su rendimiento computacional. A través del cálculo detallado de las funciones de coste y su posterior simplificación asintótica, se demostró que el diseño lógico del código es tan crítico como su funcionalidad. Los tres fragmentos analizados, aunque sintácticamente breves en Java, exhibieron comportamientos radicalmente distintos frente al aumento del volumen de datos, reafirmando que no todas las soluciones lógicamente válidas 
-son igualmente viables cuando se llevan a una escala mayor.
-Al contrastar los resultados matemáticos, se identificaron tres categorías fundamentales de complejidad que marcan la diferencia en el diseño de software. La Función A, estructurada mediante un ciclo iterativo simple, presentó un crecimiento estrictamente lineal $\mathcal{O}(n)$, lo que indica que su tiempo de ejecución aumenta de manera proporcional a los datos de entrada. Por el contrario, la presencia de iteraciones anidadas en la Función B desencadenó un crecimiento cuadrático $\mathcal{O}(n^2)$, demostrando ser el enfoque más ineficiente de los tres y el más susceptible a 
-generar cuellos de botella computacionales ante grandes volúmenes de información. En el extremo opuesto, la Función C destacó por su eficiencia al dividir sucesivamente el tamaño del problema, logrando un tiempo de ejecución logarítmico $\mathcal{O}(\log n)$ que garantiza una escalabilidad excepcional.
-Finalmente, el análisis gráfico consolidó estas abstracciones teóricas en una comprobación empírica y visual. Al proyectar las tres curvas de rendimiento de manera simultánea en el plano cartesiano, quedó ilustrada con total claridad la separación de los límites asintóticos. Mientras que la curva logarítmica tendía a estabilizarse rápidamente y la curva lineal mantenía un ritmo predecible, la curva cuadrática experimentó un crecimiento acelerado e insostenible en el eje del tiempo. En definitiva, este ejercicio subraya la importancia de la notación Big O como una herramienta analítica indispensable, la cual permite a los desarrolladores prever el impacto de sus decisiones de código y optimizar el consumo de los recursos del sistema antes de su implementación final.
+En función de las características de la red logística,
+se seleccionó la lista de adyacencia como estructura
+principal para la ejecución de los algoritmos de recorrido,
+manteniendo la matriz como estructura secundaria para el
+análisis comparativo de rendimiento.
+
+ \section{Conclusion}\label{sec13}
+La implementación del núcleo de grafos permitió establecer
+una estructura de datos capaz de representar una red
+logística dirigida y ponderada, incorporando atributos
+de costo, capacidad y disponibilidad de las conexiones.
+
+El análisis asintótico permitió determinar que la lista
+de adyacencia presenta una complejidad espacial de
+$O(|V|+|E|)$, mientras que la matriz de adyacencia
+requiere un espacio de $O(|V|^2)$. Estas diferencias
+justifican la selección de la lista de adyacencia como
+estructura principal para el procesamiento de redes
+logísticas dispersas.
+
+Asimismo, la construcción modular de las clases
+\texttt{Nodo}, \texttt{Arista} y \texttt{Grafo} establece
+una base reutilizable para la integración de los algoritmos
+de conectividad, caminos mínimos, flujo máximo y optimización
+contemplados en el proyecto integrador.
 
 \section*{Declarations}
 
