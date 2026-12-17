@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Entornos virtuales
+.venv/
+venv/
+.env
+
+# Editores
+.vscode/
+.idea/
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.nav
+*.snm
+*.vrb
+*.xdv
+*.dvi
+*.glo
+*.gls
+*.ilg
+*.ind
+*.idx
+
+# Archivos temporales
+*.bak
+*.tmp
+*~
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Compilacion
+build/
+_latexmk/
